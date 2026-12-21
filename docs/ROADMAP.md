@@ -1,6 +1,6 @@
 # Roadmap to v1.0.0
 
-All five milestones are internal and pending. Implementation awaits an explicit owner request. The [architecture](ARCHITECTURE.md) defines the intended scope.
+Milestone 1 is in progress with the [pre-migration sample](../Samples/LoginSample/README.md). The remaining milestones are pending. The [architecture](ARCHITECTURE.md) defines the intended scope.
 
 ## 1. Prove one screen
 

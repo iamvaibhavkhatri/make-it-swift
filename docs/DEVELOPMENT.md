@@ -1,6 +1,6 @@
 # Local development
 
-The repository currently contains documentation and Markdown templates. A text editor and Git are enough to review them. There is no install, build, test or benchmark command for Make It Swift yet.
+A text editor and Git are enough to review documentation. The [login sample](../Samples/LoginSample/README.md) includes an Xcode project and UI tests. The planned migration tool has no install, build or benchmark command yet.
 
 ## Review documentation locally
 
