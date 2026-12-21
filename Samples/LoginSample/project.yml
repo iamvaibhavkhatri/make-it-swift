@@ -1,0 +1,41 @@
+name: LoginSample
+options:
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  SWIFT_VERSION: "6.0"
+  TARGETED_DEVICE_FAMILY: "1"
+targets:
+  LoginSample:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.makeitswift.LoginSample
+    info:
+      path: App/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+                UISceneStoryboardFile: Main
+  LoginSampleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.makeitswift.LoginSampleUITests
+      GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: LoginSample
+schemes:
+  LoginSample:
+    build:
+      targets:
+        LoginSample: all
+    test:
+      targets: [LoginSampleUITests]

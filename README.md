@@ -2,7 +2,7 @@
 
 Make It Swift is a planned migration tool for developers moving iOS apps from Objective-C and UIKit to Swift 6 and SwiftUI with Claude Code or Codex.
 
-**Status: planning and documentation only.** Implementation is on hold. There is no skill to install, command to run, tested integration or published release.
+**Status** — Milestone 1 has started with a [mixed-language login sample](Samples/LoginSample/README.md). The migration skill is still planned. There is no published release.
 
 ## What a migration should look like
 
