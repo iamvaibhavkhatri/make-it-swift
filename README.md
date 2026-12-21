@@ -1,10 +1,22 @@
 # Make It Swift
 
-Make It Swift is a planned migration tool for developers moving iOS apps from Objective-C and UIKit to Swift 6 and SwiftUI with Claude Code or Codex.
+Make It Swift is a project for developers moving iOS apps from Objective-C and UIKit to Swift 6 and SwiftUI with Claude Code or Codex.
 
-**Status** — Milestone 1 has started with a [mixed-language login sample](Samples/LoginSample/README.md). The migration skill is still planned. There is no published release.
+**Status** — Milestone 1 has started with a [mixed-language login sample](Samples/LoginSample/README.md). The [single-screen skill](skills/make-it-swift/SKILL.md) is ready for a migration trial. There is no published release.
 
-## What a migration should look like
+## Try one screen in an app checkout
+
+Start Claude Code or Codex in the iOS app repository. Give the host read access to the [skill file](skills/make-it-swift/SKILL.md) and permission to work in the app and create a sibling worktree. Use Git, the app’s dependencies and project generator if applicable, Xcode with Swift 6 support and a simulator suitable for the app’s tests.
+
+Point the host directly at the file, substituting its accessible path and the screen you want to replace.
+
+> Read and follow `<skill-directory>/make-it-swift/SKILL.md`. Make `LoginViewController.m` Swift. Preserve the original route and callbacks. Leave changes uncommitted for review.
+
+The skill is a shared instruction file. Automatic discovery and execution in each host are unverified. The host needs shell and file access to run checks and make edits. If the app has local edits, the skill directs the host to work from committed HEAD in a separate worktree. Return to the reported checkout and inspect Git status and the diff before continuing interrupted work. Automatic recovery is planned.
+
+Keep the bundled login sample unchanged for the separate migration trial.
+
+## Planned broader workflow
 
 Choose a file, a feature or a whole app. The goal is to finish in one session when practical and resume from a local checkpoint in either host when interrupted.
 
