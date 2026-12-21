@@ -1,6 +1,6 @@
 # Planned migration architecture
 
-This design describes future work in a developer’s iOS repository. No component is implemented. [Contributing](../CONTRIBUTING.md) governs development of the tool itself.
+This design describes future work in a developer’s iOS repository. The [single-screen skill](../skills/make-it-swift/SKILL.md) provides initial instructions for one Objective-C UIKit screen. End-to-end validation is pending. [Contributing](../CONTRIBUTING.md) governs development of the tool itself.
 
 ## One workflow across hosts
 
