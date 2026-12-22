@@ -20,8 +20,8 @@ Keep each PR small enough to revert independently. Use Conventional Commits for 
 Open a PR to `main`, link the issue when required and include [local verification](docs/DEVELOPMENT.md), limitations and risks. There is no CI.
 
 1. Use PRs for all changes to established `main`. Never force-push or delete it. Resolve review conversations before merging.
-2. Require explicit human admin approval of the final diff. Renew approval after changes. Agents never approve or merge.
-3. The only exception to formal approval is a PR under the sole admin’s own account, including agent-assisted work. The admin must personally review the final diff, naming and local results and manually squash-merge it.
+2. Require approval from [the repository owner](.github/CODEOWNERS) on the final diff. New reviewable commits dismiss existing approvals. Agents never approve or merge.
+3. GitHub allows the owner to bypass the approval rule when merging a PR. Use this exception only for PRs opened under the owner’s own account, including agent-assisted work. The owner must personally review the final diff, naming and local results and manually squash-merge it. All conversations must still be resolved.
 4. A human admin uses **Squash and merge** only, with the validated PR title as the single commit subject. Skip merge commits and rebase merging. Delete the merged topic branch.
 
 For example, a future workspace detection PR could link issue #42, include a sample workspace and regression test, and use `feat(discovery): detect Xcode workspaces` as both PR title and squash subject.
