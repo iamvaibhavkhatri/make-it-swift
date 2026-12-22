@@ -1,12 +1,12 @@
 # Contributing to Make It Swift
 
-The repository is private. Work is limited to documentation until the owner explicitly starts implementation. These rules govern changes to Make It Swift itself. For work inside an iOS app, see the [migration design](docs/ARCHITECTURE.md).
+Keep trial inputs in disposable exports and record results and limitations in the [release checks](docs/RELEASE.md). These rules govern changes to Make It Swift itself. For work inside an iOS app, see the [migration design](docs/ARCHITECTURE.md).
 
 ## Propose a change
 
 Open a GitHub issue for substantive work. Describe the problem, a concrete example and how a reviewer could verify the result. Small corrections can skip the issue. Use the [private reporting process](SECURITY.md) for security concerns.
 
-Once the initial commit exists, follow GitHub Flow. Start a short-lived branch from the latest `main`. External contributors may use a fork when available. Use one slash, a lowercase type and a short hyphenated description.
+Follow GitHub Flow. Start a short-lived branch from the latest `main`. External contributors may use a fork when available. Use one slash, a lowercase type and a short hyphenated description.
 
 | Change | Pattern | Example |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Keep each PR small enough to revert independently. Use Conventional Commits for 
 
 ## Review and merge
 
-Open a PR to `main`, link the issue when required and include [local verification](docs/DEVELOPMENT.md), limitations and risks. There is no CI. Branch protection is unavailable on the current private plan. Contributors and admins enforce these rules manually.
+Open a PR to `main`, link the issue when required and include [local verification](docs/DEVELOPMENT.md), limitations and risks. There is no CI.
 
 1. Use PRs for all changes to established `main`. Never force-push or delete it. Resolve review conversations before merging.
 2. Require explicit human admin approval of the final diff. Renew approval after changes. Agents never approve or merge.

@@ -9,6 +9,7 @@
 
 ### Added
 
+- Direct GitHub installation for Codex and Claude Code, an offline Python installer, a “Make it Swift” scope prompt, a local Codex and Claude Code discovery benchmark and a [release verification record](docs/RELEASE.md).
 - Whole-app migration guidance and checkpoints with per-target Swift mode, ownership evidence, external adapters and coverage gaps. The completion check rejects reported team legacy code and temporary bridges.
 - Separate offline authentication fixture with registration, recovery, shared SwiftUI controls, a team password rule, simulated SDK and UI tests.
 - Local migration isolation and versioned checkpoints shared by linked worktrees, with resume instructions and recovery tests.

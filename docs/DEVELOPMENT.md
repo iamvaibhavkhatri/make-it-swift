@@ -42,7 +42,7 @@ Follow the [authentication trial](trials/auth/README.md) on an exported copy. Ch
 
 ## Evidence for future implementation
 
-Once implementation is authorized, document setup and recovery alongside the working components. Use reproducible sample apps with known starting revisions. Record the host, model, Xcode and SDK versions, target, scheme, configuration, deployment target and language mode. Include baseline and post-migration results, behavior checks and any unverified paths.
+Document setup and recovery alongside the working components. Use reproducible sample apps with known starting revisions. Record the host, model, Xcode and SDK versions, target, scheme, configuration, deployment target and language mode. Include baseline and post-migration results, behavior checks and any unverified paths.
 
 For benchmarks, compare the same sample and starting state with and without the skill. Hold the host, model, task and verification criteria constant. Publish enough setup detail to repeat each comparison. Report completion and check outcomes alongside whole-run token usage using the [handoff rules](ARCHITECTURE.md#5-hand-off-to-the-developer). A shorter run that leaves the migration incomplete must be identified as incomplete.
 
@@ -60,7 +60,15 @@ Run the [whole-app trial](trials/login/whole-app.md) from the bridged screen exp
 
 Seven checkpoint tests passed locally. The app case rejects a missing inventory, dropped targets, incomplete rows, surviving bridges, unknown language modes and recorded team legacy code. It also checks separate external and gap evidence, stale results and reopening a completed session. These tests validate host-supplied summaries. Source and target discovery still require review.
 
-### Live handoff deferred to Milestone 5
+### Check project discovery
+
+For the [direct installation](../README.md#install-once), use an empty working directory and temporary HOME with no custom host paths. Keep Git authentication available for private access. Disable telemetry for private trials. Compare both installed trees to the remote revision’s skills, then open an independent app in each host and check user-level discovery. The GitHub command always tests the remote default branch. To test local edits, substitute the absolute tool directory for the repository name.
+
+Run `python3 tests/test_install.py -v` to check both destinations, host selection, repeat installs and conflict protection. Run `python3 tests/benchmark_discovery.py --user` to check the [offline installer](../install.py) through both host loaders in temporary homes. Neither command installs into your account.
+
+Run `python3 tests/benchmark_discovery.py` with both CLIs installed. Set `CODEX` to an alternate executable if needed. The probe exports LoginSample at `01555d7` and copies the current skill directories into fresh temporary projects. It requires that revision locally. See [results and scope](RELEASE.md). The checkpoint suite above creates worktrees and must be skipped when they are disallowed.
+
+### Live handoff deferred
 
 1. Export a fresh standalone app using the [login trial](trials/login/README.md) setup through the baseline commit. Keep the original fixture intact. Add staged, unstaged and untracked work in that standalone app. Record the original index and file checksums before migration.
 2. In Codex, request the screen conversion using the shared skill and authorize local fixture commits only. Verify a working unit, record its commit and checkpoint, then interrupt during subsequent work.
