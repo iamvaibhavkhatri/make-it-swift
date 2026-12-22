@@ -1,0 +1,188 @@
+diff --git a/App/HomeViewController.m b/App/HomeViewController.m
+index fe29dacaa3dfd9f1bdfa79d8919303eef42cd442..0d1425106b10f592672b86c40eca2794acadd5a1 100644
+--- a/App/HomeViewController.m
++++ b/App/HomeViewController.m
+@@ -1 +1,2 @@
+-#import "LoginViewController.h"
++#import <UIKit/UIKit.h>
++#import "LoginSample-Swift.h"
+diff --git a/App/LoginViewController.h b/App/LoginViewController.h
+deleted file mode 100644
+index f7c8491691dc0c01909329a8167517c73cf428f6..0000000000000000000000000000000000000000
+--- a/App/LoginViewController.h
++++ /dev/null
+@@ -1,11 +0,0 @@
+-#import <UIKit/UIKit.h>
+-
+-@protocol LoginDelegate <NSObject>
+-- (void)loginDidSucceed;
+-- (void)loginDidFail;
+-- (void)loginDidCancel;
+-@end
+-
+-@interface LoginViewController : UIViewController
+-@property (nonatomic, weak) id<LoginDelegate> delegate;
+-@end
+diff --git a/App/LoginViewController.m b/App/LoginViewController.m
+deleted file mode 100644
+index e4b0d9fb3b8f6efb7eba55030a616492f9ca26bc..0000000000000000000000000000000000000000
+--- a/App/LoginViewController.m
++++ /dev/null
+@@ -1,65 +0,0 @@
+-#import "LoginViewController.h"
+-#import "LoginSample-Swift.h"
+-
+-@interface LoginViewController ()
+-@property (nonatomic, strong) UITextField *username;
+-@property (nonatomic, strong) UITextField *password;
+-@end
+-
+-@implementation LoginViewController
+-
+-- (void)viewDidLoad {
+-    [super viewDidLoad];
+-    self.view.backgroundColor = UIColor.systemBackgroundColor;
+-    UILabel *title = [[UILabel alloc] init];
+-    title.font = [UIFont preferredFontForTextStyle:UIFontTextStyleLargeTitle];
+-    title.text = @"Sign in";
+-
+-    self.username = [[UITextField alloc] init];
+-    self.username.placeholder = @"Username";
+-    self.username.autocapitalizationType = UITextAutocapitalizationTypeNone;
+-    self.username.autocorrectionType = UITextAutocorrectionTypeNo;
+-    self.password = [[UITextField alloc] init];
+-    self.password.placeholder = @"Password";
+-    self.password.secureTextEntry = YES;
+-    for (UITextField *field in @[self.username, self.password]) {
+-        field.borderStyle = UITextBorderStyleRoundedRect;
+-        field.accessibilityIdentifier = field.placeholder;
+-    }
+-
+-    UIButton *submit = [UIButton buttonWithConfiguration:UIButtonConfiguration.filledButtonConfiguration
+-                                          primaryAction:nil];
+-    [submit setTitle:@"Sign in" forState:UIControlStateNormal];
+-    [submit addTarget:self action:@selector(submit) forControlEvents:UIControlEventTouchUpInside];
+-    UIButton *cancel = [UIButton buttonWithType:UIButtonTypeSystem];
+-    [cancel setTitle:@"Cancel" forState:UIControlStateNormal];
+-    [cancel addTarget:self action:@selector(cancel) forControlEvents:UIControlEventTouchUpInside];
+-
+-    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[
+-        title, self.username, self.password, submit, cancel
+-    ]];
+-    stack.axis = UILayoutConstraintAxisVertical;
+-    stack.spacing = 16;
+-    stack.translatesAutoresizingMaskIntoConstraints = NO;
+-    [self.view addSubview:stack];
+-    UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+-    [NSLayoutConstraint activateConstraints:@[
+-        [stack.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:28],
+-        [stack.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-28],
+-        [stack.topAnchor constraintEqualToAnchor:safe.topAnchor constant:32]
+-    ]];
+-}
+-
+-- (void)submit {
+-    if ([LocalSignIn accepts:self.username.text password:self.password.text]) {
+-        [self.delegate loginDidSucceed];
+-    } else {
+-        [self.delegate loginDidFail];
+-    }
+-}
+-
+-- (void)cancel {
+-    [self.delegate loginDidCancel];
+-}
+-
+-@end
+diff --git a/LoginSample.xcodeproj/project.pbxproj b/LoginSample.xcodeproj/project.pbxproj
+index 9a10add6a45c1ac9db5d83eff30424b5f3253ad8..835e768411b4fb00d94897337d09202605c4804e 100644
+--- a/LoginSample.xcodeproj/project.pbxproj
++++ b/LoginSample.xcodeproj/project.pbxproj
+@@ -11 +10,0 @@
+-		3599220822F0B1E449318854 /* LoginViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = FF6A579FE3E6E16B3C2AF461 /* LoginViewController.m */; };
+@@ -14,0 +14 @@
++		F638514483D06686B73BAC33 /* LoginViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FD693E4821B33B4616EA259 /* LoginViewController.swift */; };
+@@ -29 +29 @@
+-		40D6CFB724AF283E22110794 /* LoginViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LoginViewController.h; sourceTree = "<group>"; };
++		1FD693E4821B33B4616EA259 /* LoginViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewController.swift; sourceTree = "<group>"; };
+@@ -38 +37,0 @@
+-		FF6A579FE3E6E16B3C2AF461 /* LoginViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LoginViewController.m; sourceTree = "<group>"; };
+@@ -66,2 +65 @@
+-				40D6CFB724AF283E22110794 /* LoginViewController.h */,
+-				FF6A579FE3E6E16B3C2AF461 /* LoginViewController.m */,
++				1FD693E4821B33B4616EA259 /* LoginViewController.swift */,
+@@ -174 +172 @@
+-				3599220822F0B1E449318854 /* LoginViewController.m in Sources */,
++				F638514483D06686B73BAC33 /* LoginViewController.swift in Sources */,
+diff --git a/App/LoginViewController.swift b/App/LoginViewController.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a25129d0599e7a347c1426b7d1cf12db7c948dd
+--- /dev/null
++++ b/App/LoginViewController.swift
+@@ -0,0 +1,66 @@
++import SwiftUI
++import UIKit
++
++@MainActor
++@objc protocol LoginDelegate: NSObjectProtocol {
++    func loginDidSucceed()
++    func loginDidFail()
++    func loginDidCancel()
++}
++
++@objc(LoginViewController)
++final class LoginViewController: UIViewController {
++    @objc weak var delegate: LoginDelegate?
++
++    override func viewDidLoad() {
++        super.viewDidLoad()
++
++        let screen = LoginView { [weak self] outcome in
++            guard let delegate = self?.delegate else { return }
++            switch outcome {
++            case .success: delegate.loginDidSucceed()
++            case .failure: delegate.loginDidFail()
++            case .cancel: delegate.loginDidCancel()
++            }
++        }
++        let host = UIHostingController(rootView: screen)
++        addChild(host)
++        host.view.frame = view.bounds
++        host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
++        view.addSubview(host.view)
++        host.didMove(toParent: self)
++    }
++}
++
++private struct LoginView: View {
++    enum Outcome { case success, failure, cancel }
++
++    let finish: (Outcome) -> Void
++    @State private var username = ""
++    @State private var password = ""
++
++    var body: some View {
++        VStack(alignment: .leading, spacing: 16) {
++            Text("Sign in")
++                .font(.largeTitle)
++            TextField("Username", text: $username)
++                .textInputAutocapitalization(.never)
++                .autocorrectionDisabled()
++                .accessibilityIdentifier("Username")
++            SecureField("Password", text: $password)
++                .accessibilityIdentifier("Password")
++            Button {
++                finish(LocalSignIn.accepts(username, password: password) ? .success : .failure)
++            } label: {
++                Text("Sign in").frame(maxWidth: .infinity)
++            }
++            .buttonStyle(.borderedProminent)
++            Button("Cancel") { finish(.cancel) }
++                .frame(maxWidth: .infinity)
++        }
++        .textFieldStyle(.roundedBorder)
++        .padding(.horizontal, 28)
++        .padding(.top, 32)
++        .frame(maxHeight: .infinity, alignment: .top)
++    }
++}
