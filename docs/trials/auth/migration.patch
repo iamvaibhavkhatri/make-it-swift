@@ -1,0 +1,300 @@
+diff --git a/App/Auth/AuthController.h b/App/Auth/AuthController.h
+deleted file mode 100644
+index 0846658..0000000
+--- a/App/Auth/AuthController.h
++++ /dev/null
+@@ -1,8 +0,0 @@
+-#import <UIKit/UIKit.h>
+-
+-NS_ASSUME_NONNULL_BEGIN
+-@interface AuthController : UIViewController
+-@property (nonatomic, copy) NSString *initialEmail;
+-@property (nonatomic, copy) void (^finish)(NSString *result);
+-@end
+-NS_ASSUME_NONNULL_END
+diff --git a/App/Auth/AuthController.m b/App/Auth/AuthController.m
+deleted file mode 100644
+index 1a11ebe..0000000
+--- a/App/Auth/AuthController.m
++++ /dev/null
+@@ -1,101 +0,0 @@
+-#import "AuthController.h"
+-#import "PasswordRule.h"
+-#import <RecoverySDK/RecoverySDK.h>
+-
+-typedef NS_ENUM(NSInteger, Route) { Login, Register, Recover };
+-
+-@implementation AuthController {
+-    UITextField *_email;
+-    UITextField *_password;
+-    PasswordRule *_rule;
+-    UILabel *_error;
+-    UIStackView *_stack;
+-    Route _route;
+-}
+-
+-- (void)viewDidLoad {
+-    [super viewDidLoad];
+-    self.view.backgroundColor = UIColor.systemBackgroundColor;
+-    _email = [UITextField new];
+-    _email.placeholder = @"Email";
+-    _email.accessibilityIdentifier = @"authEmail";
+-    _email.keyboardType = UIKeyboardTypeEmailAddress;
+-    _email.autocapitalizationType = UITextAutocapitalizationTypeNone;
+-    _email.autocorrectionType = UITextAutocorrectionTypeNo;
+-    _email.borderStyle = UITextBorderStyleRoundedRect;
+-    _email.text = self.initialEmail;
+-    _password = [UITextField new];
+-    _password.placeholder = @"Password";
+-    _password.secureTextEntry = YES;
+-    _password.textContentType = UITextContentTypePassword;
+-    _password.borderStyle = UITextBorderStyleRoundedRect;
+-    _rule = [PasswordRule new];
+-    _error = [UILabel new];
+-    _stack = [UIStackView new];
+-    _stack.axis = UILayoutConstraintAxisVertical;
+-    _stack.spacing = 12;
+-    _stack.translatesAutoresizingMaskIntoConstraints = NO;
+-    [self.view addSubview:_stack];
+-    [NSLayoutConstraint activateConstraints:@[
+-        [_stack.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:16],
+-        [_stack.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:20],
+-        [_stack.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-20]
+-    ]];
+-    [self show:Login];
+-}
+-
+-- (void)addButton:(NSString *)title action:(SEL)action {
+-    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+-    [button setTitle:title forState:UIControlStateNormal];
+-    [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
+-    [_stack addArrangedSubview:button];
+-}
+-
+-- (void)show:(Route)route {
+-    _route = route;
+-    _password.text = @"";
+-    _error.text = @"";
+-    for (UIView *item in _stack.arrangedSubviews) [item removeFromSuperview];
+-    [_stack addArrangedSubview:_email];
+-    if (route != Recover) [_stack addArrangedSubview:_password];
+-    if (route == Register) [_stack addArrangedSubview:_rule];
+-    [_stack addArrangedSubview:_error];
+-    [self addButton:@[@"Sign in", @"Create account", @"Send link"][route] action:@selector(submit)];
+-    if (route == Login) {
+-        [self addButton:@"Register" action:@selector(registerUser)];
+-        [self addButton:@"Forgot password" action:@selector(recover)];
+-        [self addButton:@"Cancel" action:@selector(cancel)];
+-    } else {
+-        [self addButton:@"Back" action:@selector(back)];
+-    }
+-}
+-
+-- (void)registerUser { [self show:Register]; }
+-- (void)recover { [self show:Recover]; }
+-- (void)back { [self show:Login]; }
+-- (void)cancel { self.finish(@"Cancelled"); }
+-
+-- (void)submit {
+-    NSString *email = _email.text;
+-    if (![email containsString:@"@"]) {
+-        _error.text = @"Invalid email";
+-        return;
+-    }
+-    switch (_route) {
+-        case Login:
+-            if ([email isEqualToString:@"demo@example.com"] && [_password.text isEqualToString:@"secret"])
+-                self.finish(@"Signed in");
+-            else _error.text = @"Invalid credentials";
+-            break;
+-        case Register:
+-            if (![_rule accepts:_password.text]) _error.text = @"Password too short";
+-            else if ([email isEqualToString:@"demo@example.com"]) _error.text = @"Already registered";
+-            else self.finish(@"Account created");
+-            break;
+-        case Recover:
+-            if ([RecoverySDK requestReset:email]) self.finish(@"Link sent");
+-            else _error.text = @"Recovery unavailable";
+-            break;
+-    }
+-}
+-@end
+diff --git a/App/Auth/AuthFlow.swift b/App/Auth/AuthFlow.swift
+index e6a58cc..aba38f4 100644
+--- a/App/Auth/AuthFlow.swift
++++ b/App/Auth/AuthFlow.swift
+@@ -1,15 +1,83 @@
+ import SwiftUI
+
+-struct AuthFlow: UIViewControllerRepresentable {
+-    let email: String
+-    let finish: (String) -> Void
++struct AuthFlow: View {
++    private enum Route: String {
++        case login = "Sign in"
++        case registration = "Create account"
++        case recovery = "Send link"
++    }
++
++    @State private var route = Route.login
++    @State private var email: String
++    @State private var password = ""
++    @State private var error: String?
++    private let finish: (String) -> Void
++
++    init(email: String, finish: @escaping (String) -> Void) {
++        _email = State(initialValue: email)
++        self.finish = finish
++    }
+
+-    func makeUIViewController(context: Context) -> AuthController {
+-        let controller = AuthController()
+-        controller.initialEmail = email
+-        controller.finish = finish
+-        return controller
++    var body: some View {
++        ScrollView {
++            VStack(spacing: 12) {
++                AccountEmail(email: $email).accessibilityIdentifier("authEmail")
++                if route != .recovery {
++                    SecureField("Password", text: $password)
++                        .textContentType(.password)
++                        .textFieldStyle(.roundedBorder)
++                }
++                if route == .registration {
++                    PasswordRule()
++                }
++                if let error {
++                    Text(error)
++                }
++                ActionButton(title: route.rawValue, action: submit)
++                if route == .login {
++                    Button("Register") { show(.registration) }
++                    Button("Forgot password") { show(.recovery) }
++                    Button("Cancel") { finish("Cancelled") }
++                } else {
++                    Button("Back") { show(.login) }
++                }
++            }
++            .padding()
++        }
+     }
+
+-    func updateUIViewController(_ controller: AuthController, context: Context) {}
++    private func show(_ destination: Route) {
++        password = ""
++        error = nil
++        route = destination
++    }
++
++    private func submit() {
++        guard email.contains("@") else {
++            error = "Invalid email"
++            return
++        }
++        switch route {
++        case .login:
++            if email == "demo@example.com" && password == "secret" {
++                finish("Signed in")
++            } else {
++                error = "Invalid credentials"
++            }
++        case .registration:
++            if !PasswordRule.accepts(password) {
++                error = "Password too short"
++            } else if email == "demo@example.com" {
++                error = "Already registered"
++            } else {
++                finish("Account created")
++            }
++        case .recovery:
++            if RecoveryClient.requestLink(for: email) {
++                finish("Link sent")
++            } else {
++                error = "Recovery unavailable"
++            }
++        }
++    }
+ }
+diff --git a/App/Auth/RecoveryClient.swift b/App/Auth/RecoveryClient.swift
+new file mode 100644
+index 0000000..b215727
+--- /dev/null
++++ b/App/Auth/RecoveryClient.swift
+@@ -0,0 +1,7 @@
++import RecoverySDK
++
++enum RecoveryClient {
++    static func requestLink(for email: String) -> Bool {
++        RecoverySDK.requestReset(email)
++    }
++}
+diff --git a/App/Bridge.h b/App/Bridge.h
+deleted file mode 100644
+index af83933..0000000
+--- a/App/Bridge.h
++++ /dev/null
+@@ -1 +0,0 @@
+-#import "AuthController.h"
+diff --git a/Team/PasswordRule.h b/Team/PasswordRule.h
+deleted file mode 100644
+index 3fd9c16..0000000
+--- a/Team/PasswordRule.h
++++ /dev/null
+@@ -1,5 +0,0 @@
+-#import <UIKit/UIKit.h>
+-
+-@interface PasswordRule : UILabel
+-- (BOOL)accepts:(NSString *)password;
+-@end
+diff --git a/Team/PasswordRule.m b/Team/PasswordRule.m
+deleted file mode 100644
+index eedf27d..0000000
+--- a/Team/PasswordRule.m
++++ /dev/null
+@@ -1,16 +0,0 @@
+-#import "PasswordRule.h"
+-
+-@implementation PasswordRule
+-- (instancetype)initWithFrame:(CGRect)frame {
+-    if ((self = [super initWithFrame:frame])) {
+-        self.text = @"Use at least 6 characters";
+-        self.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+-        self.adjustsFontForContentSizeCategory = YES;
+-    }
+-    return self;
+-}
+-
+-- (BOOL)accepts:(NSString *)password {
+-    return password.length >= 6;
+-}
+-@end
+diff --git a/Team/PasswordRule.swift b/Team/PasswordRule.swift
+new file mode 100644
+index 0000000..e8016a5
+--- /dev/null
++++ b/Team/PasswordRule.swift
+@@ -0,0 +1,11 @@
++import SwiftUI
++
++struct PasswordRule: View {
++    static func accepts(_ password: String) -> Bool {
++        password.utf16.count >= 6
++    }
++
++    var body: some View {
++        Text("Use at least 6 characters").font(.footnote)
++    }
++}
+diff --git a/project.yml b/project.yml
+index 18e1fb8..d63ce5a 100644
+--- a/project.yml
++++ b/project.yml
+@@ -16,7 +16,6 @@ targets:
+       PRODUCT_BUNDLE_IDENTIFIER: org.makeitswift.AuthSample
+       GENERATE_INFOPLIST_FILE: YES
+       INFOPLIST_KEY_UILaunchScreen_Generation: YES
+-      SWIFT_OBJC_BRIDGING_HEADER: App/Bridge.h
+   RecoverySDK:
+     type: framework
+     platform: iOS

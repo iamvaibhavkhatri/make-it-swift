@@ -1,0 +1,42 @@
+name: AuthSample
+options:
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  SWIFT_VERSION: "6.0"
+  TARGETED_DEVICE_FAMILY: "1"
+targets:
+  AuthSample:
+    type: application
+    platform: iOS
+    sources: [App, Team]
+    dependencies:
+      - target: RecoverySDK
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.makeitswift.AuthSample
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      SWIFT_OBJC_BRIDGING_HEADER: App/Bridge.h
+  RecoverySDK:
+    type: framework
+    platform: iOS
+    sources: [Vendor]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.makeitswift.RecoverySDK
+      GENERATE_INFOPLIST_FILE: YES
+  AuthSampleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.makeitswift.AuthSampleUITests
+      GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: AuthSample
+schemes:
+  AuthSample:
+    build:
+      targets:
+        AuthSample: all
+    test:
+      targets: [AuthSampleUITests]

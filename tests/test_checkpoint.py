@@ -45,6 +45,63 @@ class CheckpointTests(unittest.TestCase):
     def start(self):
         return command(self.app, "start", "Screen.m")["checkpoint"]
 
+    def test_feature_scope_survives_removal_and_resume(self):
+        app = self.app
+        (app / "Team").mkdir()
+        (app / "Team/Rule.m").write_text("legacy")
+        git(app, "add", "Team")
+        self.commit(app)
+        for path in (".", "..", "/tmp", "Missing", "Team/../Screen.m"):
+            command(app, "start-feature", "Screen.m", path, fail=True)
+        self.assertEqual(command(app, "list"), [])
+        (app / "notes").write_text("excluded")
+        record = command(app, "start-feature", "Team", "Screen.m")["checkpoint"]
+        work = Path(record["worktree"])
+        self.assertFalse((work / "notes").exists())
+        (work / "Team/Rule.m").unlink()
+        summary = dict(SUMMARY, dependencies=["Team owned", "Vendor external"])
+        command(work, "save", record["id"], 1, data=summary)
+        resumed = command(app, "resume")
+        self.assertFalse(resumed["stale"])
+        self.assertEqual(resumed["checkpoint"]["dependencies"], summary["dependencies"])
+        self.assertEqual(command(app, "list")[0]["scope"], ["Screen.m", "Team"])
+        (work / "Screen.m").write_text("drift")
+        self.assertTrue(command(app, "resume")["stale"])
+
+    def test_app_completion_requires_full_audit(self):
+        app = self.app
+        command(app, "start-app", ".", fail=True)
+        (app / "notes").write_text("excluded")
+        record = command(app, "start-app", "Screen.m")["checkpoint"]
+        work = Path(record["worktree"])
+        self.assertFalse((work / "notes").exists())
+        self.assertEqual(record["scope"], {"app": "Screen.m"})
+        row = dict(mode="6", evidence="Debug compiler flag", legacy=[],
+                   external=["Vendor adapter"], gaps=["Device"])
+        summary = dict(SUMMARY, targets=["Demo", "Tests"], checks=["Route passed"])
+        audit = {"Demo": row, "Tests": row}
+        command(work, "save", record["id"], 1, "--complete", fail=True,
+                data=dict(summary, audit=audit))
+        command(work, "save", record["id"], 1, data=summary)
+        save = ("save", record["id"], 2, "--complete")
+        for change in (dict(audit={"Demo": row}), dict(bridges=["Host"]),
+                       dict(targets=["Demo"], audit={"Demo": row}), dict(checks=[]),
+                       dict(audit=dict(audit, Tests=dict(row, mode="pending"))),
+                       dict(audit=dict(audit, Tests=dict(row, mode="5"))),
+                       dict(audit=dict(audit, Tests=dict(row, evidence=" "))),
+                       dict(audit=dict(audit, Tests=dict(row, legacy=""))),
+                       dict(audit=dict(audit, Demo=dict(row, legacy=["Screen.m"])))):
+            command(work, *save, data={**summary, "audit": audit, **change}, fail=True)
+        (work / "Screen.m").unlink()
+        command(work, *save, data=dict(summary, audit=audit))
+        resumed = command(app, "resume")
+        self.assertTrue(resumed["checkpoint"]["complete"])
+        self.assertEqual(resumed["checkpoint"]["audit"], audit)
+        (work / "New.m").write_text("legacy")
+        self.assertTrue(command(app, "resume")["stale"])
+        saved = command(work, "save", record["id"], 3, data=summary)
+        self.assertFalse(saved["complete"])
+
     def test_isolated_resume(self):
         app = self.app
         (app / "Screen.m").write_text("staged")

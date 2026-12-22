@@ -1,6 +1,6 @@
 # Roadmap to v1.0.0
 
-Milestones 1 and 2 are complete for the local workflow. Milestone 3 is next. Live handoff between Codex and Claude Code is deferred to Milestone 5. The [architecture](ARCHITECTURE.md) defines the intended scope.
+Milestones 1 through 4 are complete for the local workflow. Live handoff between Codex and Claude Code is deferred to Milestone 5. The [architecture](ARCHITECTURE.md) defines the intended scope.
 
 ## 1. Prove one screen
 
@@ -8,7 +8,7 @@ The [login trial](trials/login/README.md) verified the original storyboard route
 
 ## 2. Prove isolation and recovery
 
-The [local checkpoint workflow](../skills/make-it-swift/recovery.md) supports one screen in a shared Git repository.
+The [local checkpoint workflow](../skills/make-it-swift/recovery.md) supports screen, feature and whole-app scopes in a shared Git repository.
 
 - [x] Preserve staged, unstaged and untracked changes and exclude them from a trial commit.
 - [x] Recover verified progress from another process and detect stale state.
@@ -16,11 +16,11 @@ The [local checkpoint workflow](../skills/make-it-swift/recovery.md) supports on
 
 ## 3. Migrate a feature
 
-Include a team-owned component and an external SDK. Confirm the component is fully converted, the SDK is unchanged and its wrapper works. Check that the handoff identifies the developer’s ongoing responsibilities and any specific follow-up actions.
+The [authentication trial](trials/auth/README.md) verified the team component conversion, unchanged simulated SDK, both wrapper outcomes and maintenance guidance. The [Auth0 follow-up](trials/auth/auth0/README.md) verified the real SDK with local HTTP responses. All four UI tests passed before and after conversion. No live tenant or email delivery was tested.
 
 ## 4. Migrate a whole app
 
-Convert surrounding navigation, remove the temporary login bridge and retest the route. Verify each target in Swift 6 mode. Audit remaining UIKit and Objective-C by ownership. Any outstanding team-written legacy implementation blocks completion. Report external wrappers and unverified behavior separately.
+The [whole-app trial](trials/login/whole-app.md) converted Home and launch navigation, removed the temporary login bridge and passed all three original routes before and after conversion. The app and UI tests compiled in Swift 6 mode. The ownership audit found no remaining team UIKit or Objective-C implementation. Any outstanding team-written legacy implementation blocks completion. Report external wrappers and unverified behavior separately.
 
 ## 5. Verify release readiness
 
