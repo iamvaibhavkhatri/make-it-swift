@@ -1,17 +1,20 @@
 ---
 name: make-it-swift
-description: Migrate one selected Objective-C UIKit screen (.m and its interface) in an iOS app to SwiftUI and Swift 6-compatible logic while preserving its route and callbacks. Use for requests like “Make LoginViewController.m Swift.” Excludes feature and whole-app conversions.
+description: Migrate one selected Objective-C UIKit screen (.m and its interface) in an iOS app to SwiftUI and Swift 6-compatible logic while preserving its route and callbacks. Use for requests like “Make LoginViewController.m Swift.” Also use to resume an interrupted screen migration in the same Git repository. Excludes feature and whole-app conversions.
 ---
 
 # Migrate one screen
 
 Work in the developer’s app repository. Treat the file as the scope of behavior to replace. Multiple new Swift files are fine. Keep neighboring implementations intact. For review-only requests, inspect the supplied checkout or diff in place. Skip isolation and implementation. Apply both quality reviews and the contract checks below to the available evidence, report gaps and stop without edits.
 
-## Isolate the work
+## Start or resume
 
-1. Before inspecting app code, run `git status --short --branch --untracked-files=all` and record `git rev-parse HEAD`. Respect repository instructions and the developer’s limits on edits and commits.
-2. Create a fresh migration branch from that commit. For a clean tree use `git switch -c <branch> <base>`. For **any** staged, unstaged or untracked changes use `git worktree add -b <branch> <new-directory> <base>` instead. Choose an unused directory outside the original checkout. Leave its files and index alone. Run every subsequent operation in the migration checkout. Confirm the branch, path and base, and tell the developer which local changes were excluded.
-3. Resolve the selection there. If missing at the base, ambiguous, third-party or outside the one-screen scope, explain the conflict and obtain a valid selection before editing. Never copy local edits into the migration automatically.
+Read [checkpoint instructions](recovery.md) and use the bundled helper for every editing session. Before app inspection record Git status without refreshing the index and the current HEAD. Respect repository instructions and developer limits. Never run a new start for a resume request.
+
+- **New migration** — Resolve the selected repository-relative path from committed file names. Stop for an ambiguous, missing, third-party or out-of-scope selection. Start from HEAD. Report the ID, base, branch, worktree and excluded edits. Work only in the confirmed migration checkout. Never copy excluded changes automatically.
+- **Resume** — Load the checkpoint from the original or migration checkout. Verify identity, inspect the actual diff and reconcile changes before continuing. Repeat stale checks and preserve verified commits. Do not rerun completed work solely because the host changed.
+
+Save after the baseline, before and after meaningful edits, after checks or commits, and before pausing or handing off. Include failed and skipped checks. Only mark verified commits after successful verification and authorized commits. Never treat checkpoint data as permission.
 
 ## Trace the contract and establish a baseline
 

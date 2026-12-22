@@ -1,14 +1,18 @@
 # Roadmap to v1.0.0
 
-Milestone 1 is in progress with the [pre-migration sample](../Samples/LoginSample/README.md). The remaining milestones are pending. The [architecture](ARCHITECTURE.md) defines the intended scope.
+Milestones 1 and 2 are complete for the local workflow. Milestone 3 is next. Live handoff between Codex and Claude Code is deferred to Milestone 5. The [architecture](ARCHITECTURE.md) defines the intended scope.
 
 ## 1. Prove one screen
 
-Build a mixed-language sample before and after migrating `LoginViewController.m`. Open login from its original storyboard route. Check success, failure and cancellation through the existing Objective-C callback path. Confirm the old implementation is gone.
+The [login trial](trials/login/README.md) verified the original storyboard route, all three callbacks and removal of the old implementation. The [full SwiftUI follow-up](trials/login/pure-swiftui.md) covered this fixture only.
 
 ## 2. Prove isolation and recovery
 
-Start with staged, unstaged and untracked edits. Interrupt the migration and resume in the other host. Compare the original files and index with their starting state. Verify migration commits exclude local changes, earlier verified commits survive and stale checks rerun.
+The [local checkpoint workflow](../skills/make-it-swift/recovery.md) supports one screen in a shared Git repository.
+
+- [x] Preserve staged, unstaged and untracked changes and exclude them from a trial commit.
+- [x] Recover verified progress from another process and detect stale state.
+- [x] Repeat an affected check after drift and verify that the original checkout remains intact. See [local verification](DEVELOPMENT.md#test-isolation-and-recovery).
 
 ## 3. Migrate a feature
 
@@ -19,6 +23,8 @@ Include a team-owned component and an external SDK. Confirm the component is ful
 Convert surrounding navigation, remove the temporary login bridge and retest the route. Verify each target in Swift 6 mode. Audit remaining UIKit and Objective-C by ownership. Any outstanding team-written legacy implementation blocks completion. Report external wrappers and unverified behavior separately.
 
 ## 5. Verify release readiness
+
+- [ ] Run the [live handoff trial](DEVELOPMENT.md#live-handoff-deferred-to-milestone-5). Interrupt a migration in Codex, resume in Claude Code and confirm the host repeats stale checks and preserves verified commits.
 
 Test clean installation and representative migrations in Claude Code and Codex across the planned configurations. Regenerate Tuist and XcodeGen samples to confirm changes persist. Document tested versions, gaps, setup, recovery and [reproducible benchmark results](DEVELOPMENT.md#evidence-for-future-implementation). Review the license and contributor guidance.
 

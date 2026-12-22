@@ -18,13 +18,17 @@ In Claude Code or Codex, open the target app and point the host at the chosen SK
 
 ## Try one screen in an app checkout
 
-Start Claude Code or Codex in the iOS app repository. Give the host read access to all three skill directories and permission to work in the app and create a sibling worktree. Use Git, the app’s dependencies and project generator if applicable, Xcode with Swift 6 support and a simulator suitable for the app’s tests.
+Start Claude Code or Codex in the iOS app repository. Give the host read access to all three skill directories and permission to work in the app and create a sibling worktree. Use Python 3, Git, the app’s dependencies and project generator if applicable, Xcode with Swift 6 support and a simulator suitable for the app’s tests.
 
 Point the host directly at the file, substituting its accessible path and the screen you want to replace.
 
 > Read and follow `<skill-directory>/make-it-swift/SKILL.md`. Make `LoginViewController.m` Swift. Preserve the original route and callbacks. Leave changes uncommitted for review.
 
-Automatic discovery and execution in each host are unverified. The host needs shell and file access to run checks and make edits. If the app has local edits, the skill directs the host to work from committed HEAD in a separate worktree. Return to the reported checkout and inspect Git status and the diff before continuing interrupted work. Automatic recovery is planned.
+For an interrupted session, open either checkout on the same machine and point the next host at the same skill.
+
+> Read and follow `<skill-directory>/make-it-swift/SKILL.md`. Resume my previous migration. Leave changes uncommitted.
+
+The skill directs the host to save local checkpoints and isolate staged, unstaged or untracked edits in a sibling worktree. Keep both checkouts and Git metadata. See [recovery instructions](skills/make-it-swift/recovery.md) for prerequisites, multiple migrations and stale checks. Automatic discovery and a live Codex to Claude Code handoff remain unverified.
 
 Keep the bundled login sample unchanged for the separate migration trial.
 

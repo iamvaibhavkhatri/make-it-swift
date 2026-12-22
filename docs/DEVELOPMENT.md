@@ -41,3 +41,20 @@ The UI tests assert the visible results. Check callback wiring and count separat
 Once implementation is authorized, document setup and recovery alongside the working components. Use reproducible sample apps with known starting revisions. Record the host, model, Xcode and SDK versions, target, scheme, configuration, deployment target and language mode. Include baseline and post-migration results, behavior checks and any unverified paths.
 
 For benchmarks, compare the same sample and starting state with and without the skill. Hold the host, model, task and verification criteria constant. Publish enough setup detail to repeat each comparison. Report completion and check outcomes alongside whole-run token usage using the [handoff rules](ARCHITECTURE.md#5-hand-off-to-the-developer). A shorter run that leaves the migration incomplete must be identified as incomplete.
+
+## Test isolation and recovery
+
+Run `python3 tests/test_checkpoint.py -v` from the tool root. The tests invoke the [checkpoint helper](../skills/make-it-swift/scripts/checkpoint.py) in disposable Git repositories only. They create local fixture commits. No iOS build or host account is required.
+
+Five tests passed locally with Python 3.9.6 and Git 2.50.1. They covered clean and dirty starts, original file and index preservation, verified history, interruption, stale writers, file drift, checkout identity, missing worktrees, multiple records and damaged metadata.
+
+In a separate export of the login fixture from `5902d57`, the trial staged a README edit, added a second unstaged edit to the same file and left a new file untracked. The migration worktree received only the committed fixture. The [screen patch](trials/login/migration.patch) produced a five-file trial commit. An edit to the replacement Swift file after saving made resume report stale state. A repeated reverse patch check failed as expected. After removing the synthetic edit, XcodeGen regeneration and the patch check matched again. The original index and both local files remained byte-identical. The trial exercised Git recovery without repeating the simulator suite.
+
+### Live handoff deferred to Milestone 5
+
+1. Export a fresh standalone app using the [login trial](trials/login/README.md) setup through the baseline commit. Keep the original fixture intact. Add staged, unstaged and untracked work in that standalone app. Record the original index and file checksums before migration.
+2. In Codex, request the screen conversion using the shared skill and authorize local fixture commits only. Verify a working unit, record its commit and checkpoint, then interrupt during subsequent work.
+3. Change a test input in the migration worktree. In Claude Code, open the original app and request resume using the same skill installation. Confirm the host discovers the existing worktree and identifies stale results without a pasted transcript. Verify it repeats the affected check and retains the earlier commit.
+4. Compare the original index and files again, review the migration diff against the recorded base and confirm the checkpoint directory is outside tracked files. Record both hosts, app settings, checks and any gaps.
+
+The local trial used separate Python processes. Claude Code reported no authenticated session, so a live cross-host transfer is pending.
