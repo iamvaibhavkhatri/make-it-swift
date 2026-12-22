@@ -1,0 +1,19 @@
+--- a/App/HomeViewController.m
++++ b/App/HomeViewController.m
+@@ -4,2 +4,3 @@
+ @property (nonatomic, strong) UILabel *statusLabel;
++@property (nonatomic) NSInteger callbackCount;
+ @end
+@@ -45,3 +46,4 @@
+ - (void)finishWithMessage:(NSString *)message {
+-    self.statusLabel.text = message;
++    self.callbackCount += 1;
++    self.statusLabel.text = [NSString stringWithFormat:@"%@ (%ld)", message, (long)self.callbackCount];
+     [self dismissViewControllerAnimated:YES completion:nil];
+--- a/UITests/LoginRouteTests.swift
++++ b/UITests/LoginRouteTests.swift
+@@ -43,3 +43,3 @@
+         XCTAssertTrue(open.waitForExistence(timeout: 5))
+-        XCTAssertEqual(result.label, expected)
++        XCTAssertEqual(result.label, expected + " (1)")
+     }

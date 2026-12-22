@@ -1,0 +1,447 @@
+diff --git a/App/AppDelegate.swift b/App/AppDelegate.swift
+deleted file mode 100644
+index cacab54c4f57127d34a3800ee32a6b220970d903..0000000000000000000000000000000000000000
+--- a/App/AppDelegate.swift
++++ /dev/null
+@@ -1,8 +0,0 @@
+-import UIKit
+-
+-@main
+-final class AppDelegate: UIResponder, UIApplicationDelegate {}
+-
+-final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+-    var window: UIWindow?
+-}
+diff --git a/App/HomeView.swift b/App/HomeView.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..00963cd9d38dff0b92df0f9b114b4b0716740c37
+--- /dev/null
++++ b/App/HomeView.swift
+@@ -0,0 +1,28 @@
++import SwiftUI
++
++struct HomeView: View {
++    @State private var showingLogin = false
++    @State private var status = "Signed out"
++
++    var body: some View {
++        VStack(spacing: 20) {
++            Text(status)
++                .font(.title2)
++                .accessibilityIdentifier("loginResult")
++            Button("Open login") {
++                showingLogin = true
++            }
++            .buttonStyle(.borderedProminent)
++        }
++        .fullScreenCover(isPresented: $showingLogin) {
++            LoginView { outcome in
++                switch outcome {
++                case .success: status = "Signed in"
++                case .failure: status = "Invalid credentials"
++                case .cancel: status = "Login cancelled"
++                }
++                showingLogin = false
++            }
++        }
++    }
++}
+diff --git a/App/HomeViewController.m b/App/HomeViewController.m
+deleted file mode 100644
+index fe29dacaa3dfd9f1bdfa79d8919303eef42cd442..0000000000000000000000000000000000000000
+--- a/App/HomeViewController.m
++++ /dev/null
+@@ -1,62 +0,0 @@
+-#import "LoginViewController.h"
+-
+-@interface HomeViewController : UIViewController <LoginDelegate>
+-@property (nonatomic, strong) UILabel *statusLabel;
+-@end
+-
+-@implementation HomeViewController
+-
+-- (void)viewDidLoad {
+-    [super viewDidLoad];
+-    self.view.backgroundColor = UIColor.systemBackgroundColor;
+-    self.statusLabel = [[UILabel alloc] init];
+-    self.statusLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleTitle2];
+-    self.statusLabel.text = @"Signed out";
+-    self.statusLabel.accessibilityIdentifier = @"loginResult";
+-
+-    UIButton *open = [UIButton buttonWithConfiguration:UIButtonConfiguration.filledButtonConfiguration
+-                                       primaryAction:nil];
+-    [open setTitle:@"Open login" forState:UIControlStateNormal];
+-    [open addTarget:self action:@selector(openLogin) forControlEvents:UIControlEventTouchUpInside];
+-
+-    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[self.statusLabel, open]];
+-    stack.axis = UILayoutConstraintAxisVertical;
+-    stack.alignment = UIStackViewAlignmentCenter;
+-    stack.spacing = 20;
+-    stack.translatesAutoresizingMaskIntoConstraints = NO;
+-    [self.view addSubview:stack];
+-    [NSLayoutConstraint activateConstraints:@[
+-        [stack.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
+-        [stack.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor]
+-    ]];
+-}
+-
+-- (void)openLogin {
+-    [self performSegueWithIdentifier:@"ShowLogin" sender:self];
+-}
+-
+-- (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender {
+-    if ([segue.identifier isEqualToString:@"ShowLogin"]) {
+-        LoginViewController *login = segue.destinationViewController;
+-        login.delegate = self;
+-    }
+-}
+-
+-- (void)finishWithMessage:(NSString *)message {
+-    self.statusLabel.text = message;
+-    [self dismissViewControllerAnimated:YES completion:nil];
+-}
+-
+-- (void)loginDidSucceed {
+-    [self finishWithMessage:@"Signed in"];
+-}
+-
+-- (void)loginDidFail {
+-    [self finishWithMessage:@"Invalid credentials"];
+-}
+-
+-- (void)loginDidCancel {
+-    [self finishWithMessage:@"Login cancelled"];
+-}
+-
+-@end
+diff --git a/App/Info.plist b/App/Info.plist
+index 20a35f2928f545fe32bf0562f7b05e5df82add88..6d50bdcd74db269d4fd6c15e8632b01e3651fcfa 100644
+--- a/App/Info.plist
++++ b/App/Info.plist
+@@ -25,14 +24,0 @@
+-		<key>UISceneConfigurations</key>
+-		<dict>
+-			<key>UIWindowSceneSessionRoleApplication</key>
+-			<array>
+-				<dict>
+-					<key>UISceneConfigurationName</key>
+-					<string>Default</string>
+-					<key>UISceneDelegateClassName</key>
+-					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+-					<key>UISceneStoryboardFile</key>
+-					<string>Main</string>
+-				</dict>
+-			</array>
+-		</dict>
+diff --git a/App/LocalSignIn.swift b/App/LocalSignIn.swift
+index 4ebfc2452174d036493d9761c4a94c0aec28419f..837b664cd43722fb9d90c303398f987a677545d8 100644
+--- a/App/LocalSignIn.swift
++++ b/App/LocalSignIn.swift
+@@ -1,2 +0,0 @@
+-import Foundation
+-
+@@ -4,2 +2,2 @@ import Foundation
+-@objc final class LocalSignIn: NSObject {
+-    @objc static func accepts(_ username: String, password: String) -> Bool {
++enum LocalSignIn {
++    static func accepts(_ username: String, password: String) -> Bool {
+diff --git a/App/LoginSampleApp.swift b/App/LoginSampleApp.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e7e1ec8d2710c2f372b1cbd08862251d3e339f0
+--- /dev/null
++++ b/App/LoginSampleApp.swift
+@@ -0,0 +1,10 @@
++import SwiftUI
++
++@main
++struct LoginSampleApp: App {
++    var body: some Scene {
++        WindowGroup {
++            HomeView()
++        }
++    }
++}
+diff --git a/App/LoginView.swift b/App/LoginView.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..de36b3da7750509f2efaafd75e7b441f0e5dc0ac
+--- /dev/null
++++ b/App/LoginView.swift
+@@ -0,0 +1,34 @@
++import SwiftUI
++
++struct LoginView: View {
++    enum Outcome { case success, failure, cancel }
++
++    let finish: (Outcome) -> Void
++    @State private var username = ""
++    @State private var password = ""
++
++    var body: some View {
++        VStack(alignment: .leading, spacing: 16) {
++            Text("Sign in")
++                .font(.largeTitle)
++            TextField("Username", text: $username)
++                .textInputAutocapitalization(.never)
++                .autocorrectionDisabled()
++                .accessibilityIdentifier("Username")
++            SecureField("Password", text: $password)
++                .accessibilityIdentifier("Password")
++            Button {
++                finish(LocalSignIn.accepts(username, password: password) ? .success : .failure)
++            } label: {
++                Text("Sign in").frame(maxWidth: .infinity)
++            }
++            .buttonStyle(.borderedProminent)
++            Button("Cancel") { finish(.cancel) }
++                .frame(maxWidth: .infinity)
++        }
++        .textFieldStyle(.roundedBorder)
++        .padding(.horizontal, 28)
++        .padding(.top, 32)
++        .frame(maxHeight: .infinity, alignment: .top)
++    }
++}
+diff --git a/App/LoginViewController.h b/App/LoginViewController.h
+deleted file mode 100644
+index f7c8491691dc0c01909329a8167517c73cf428f6..0000000000000000000000000000000000000000
+--- a/App/LoginViewController.h
++++ /dev/null
+@@ -1,11 +0,0 @@
+-#import <UIKit/UIKit.h>
+-
+-@protocol LoginDelegate <NSObject>
+-- (void)loginDidSucceed;
+-- (void)loginDidFail;
+-- (void)loginDidCancel;
+-@end
+-
+-@interface LoginViewController : UIViewController
+-@property (nonatomic, weak) id<LoginDelegate> delegate;
+-@end
+diff --git a/App/LoginViewController.m b/App/LoginViewController.m
+deleted file mode 100644
+index e4b0d9fb3b8f6efb7eba55030a616492f9ca26bc..0000000000000000000000000000000000000000
+--- a/App/LoginViewController.m
++++ /dev/null
+@@ -1,65 +0,0 @@
+-#import "LoginViewController.h"
+-#import "LoginSample-Swift.h"
+-
+-@interface LoginViewController ()
+-@property (nonatomic, strong) UITextField *username;
+-@property (nonatomic, strong) UITextField *password;
+-@end
+-
+-@implementation LoginViewController
+-
+-- (void)viewDidLoad {
+-    [super viewDidLoad];
+-    self.view.backgroundColor = UIColor.systemBackgroundColor;
+-    UILabel *title = [[UILabel alloc] init];
+-    title.font = [UIFont preferredFontForTextStyle:UIFontTextStyleLargeTitle];
+-    title.text = @"Sign in";
+-
+-    self.username = [[UITextField alloc] init];
+-    self.username.placeholder = @"Username";
+-    self.username.autocapitalizationType = UITextAutocapitalizationTypeNone;
+-    self.username.autocorrectionType = UITextAutocorrectionTypeNo;
+-    self.password = [[UITextField alloc] init];
+-    self.password.placeholder = @"Password";
+-    self.password.secureTextEntry = YES;
+-    for (UITextField *field in @[self.username, self.password]) {
+-        field.borderStyle = UITextBorderStyleRoundedRect;
+-        field.accessibilityIdentifier = field.placeholder;
+-    }
+-
+-    UIButton *submit = [UIButton buttonWithConfiguration:UIButtonConfiguration.filledButtonConfiguration
+-                                          primaryAction:nil];
+-    [submit setTitle:@"Sign in" forState:UIControlStateNormal];
+-    [submit addTarget:self action:@selector(submit) forControlEvents:UIControlEventTouchUpInside];
+-    UIButton *cancel = [UIButton buttonWithType:UIButtonTypeSystem];
+-    [cancel setTitle:@"Cancel" forState:UIControlStateNormal];
+-    [cancel addTarget:self action:@selector(cancel) forControlEvents:UIControlEventTouchUpInside];
+-
+-    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[
+-        title, self.username, self.password, submit, cancel
+-    ]];
+-    stack.axis = UILayoutConstraintAxisVertical;
+-    stack.spacing = 16;
+-    stack.translatesAutoresizingMaskIntoConstraints = NO;
+-    [self.view addSubview:stack];
+-    UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+-    [NSLayoutConstraint activateConstraints:@[
+-        [stack.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:28],
+-        [stack.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-28],
+-        [stack.topAnchor constraintEqualToAnchor:safe.topAnchor constant:32]
+-    ]];
+-}
+-
+-- (void)submit {
+-    if ([LocalSignIn accepts:self.username.text password:self.password.text]) {
+-        [self.delegate loginDidSucceed];
+-    } else {
+-        [self.delegate loginDidFail];
+-    }
+-}
+-
+-- (void)cancel {
+-    [self.delegate loginDidCancel];
+-}
+-
+-@end
+diff --git a/App/Main.storyboard b/App/Main.storyboard
+deleted file mode 100644
+index 2e6044900666f5fde4babfceba37f980b3af5976..0000000000000000000000000000000000000000
+--- a/App/Main.storyboard
++++ /dev/null
+@@ -1,35 +0,0 @@
+-<?xml version="1.0" encoding="UTF-8"?>
+-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23094" targetRuntime="iOS.CocoaTouch" useAutolayout="YES" useTraitCollections="YES" initialViewController="home">
+-    <device id="retina6_12" orientation="portrait" appearance="light"/>
+-    <dependencies>
+-        <deployment identifier="iOS"/>
+-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23094"/>
+-    </dependencies>
+-    <scenes>
+-        <scene sceneID="homeScene">
+-            <objects>
+-                <viewController id="home" customClass="HomeViewController" sceneMemberID="viewController">
+-                    <view key="view" id="homeView">
+-                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+-                    </view>
+-                    <connections>
+-                        <segue destination="login" kind="presentation" identifier="ShowLogin" modalPresentationStyle="fullScreen" id="route"/>
+-                    </connections>
+-                </viewController>
+-                <placeholder placeholderIdentifier="IBFirstResponder" id="homeResponder" sceneMemberID="firstResponder"/>
+-            </objects>
+-            <point key="canvasLocation" x="0" y="0"/>
+-        </scene>
+-        <scene sceneID="loginScene">
+-            <objects>
+-                <viewController id="login" customClass="LoginViewController" sceneMemberID="viewController">
+-                    <view key="view" id="loginView">
+-                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+-                    </view>
+-                </viewController>
+-                <placeholder placeholderIdentifier="IBFirstResponder" id="loginResponder" sceneMemberID="firstResponder"/>
+-            </objects>
+-            <point key="canvasLocation" x="500" y="0"/>
+-        </scene>
+-    </scenes>
+-</document>
+diff --git a/LoginSample.xcodeproj/project.pbxproj b/LoginSample.xcodeproj/project.pbxproj
+index 9a10add6a45c1ac9db5d83eff30424b5f3253ad8..331d8febf9bfb2f4650911fe1a7ab3e1736080b8 100644
+--- a/LoginSample.xcodeproj/project.pbxproj
++++ b/LoginSample.xcodeproj/project.pbxproj
+@@ -11,4 +11,3 @@
+-		3599220822F0B1E449318854 /* LoginViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = FF6A579FE3E6E16B3C2AF461 /* LoginViewController.m */; };
+-		5A0D7E87AF652AB974D36BD0 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = C021A6ED825F5A91F425F43A /* Main.storyboard */; };
+-		AA6A3901E9B3E2A6C9955A04 /* HomeViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 812F58065AEAB5B08227C0DF /* HomeViewController.m */; };
+-		AE0638A83EAE7B5404F47C33 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF60EB6A72BBEA26A20CC118 /* AppDelegate.swift */; };
++		0447DA4AFDAE51123464554F /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD2BB8DFF5476DEACA2E04F1 /* HomeView.swift */; };
++		50DD12D13EF753283CB94D10 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F28CF241C27FD31EFEC76850 /* LoginView.swift */; };
++		67698A9975D01F953306BCBA /* LoginSampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26F9C2DB85C8CAF3B1A7C894 /* LoginSampleApp.swift */; };
+@@ -29 +28 @@
+-		40D6CFB724AF283E22110794 /* LoginViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LoginViewController.h; sourceTree = "<group>"; };
++		26F9C2DB85C8CAF3B1A7C894 /* LoginSampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginSampleApp.swift; sourceTree = "<group>"; };
+@@ -31 +29,0 @@
+-		812F58065AEAB5B08227C0DF /* HomeViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HomeViewController.m; sourceTree = "<group>"; };
+@@ -36,3 +34,2 @@
+-		C021A6ED825F5A91F425F43A /* Main.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Main.storyboard; sourceTree = "<group>"; };
+-		FF60EB6A72BBEA26A20CC118 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+-		FF6A579FE3E6E16B3C2AF461 /* LoginViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LoginViewController.m; sourceTree = "<group>"; };
++		F28CF241C27FD31EFEC76850 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
++		FD2BB8DFF5476DEACA2E04F1 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+@@ -62,2 +59 @@
+-				FF60EB6A72BBEA26A20CC118 /* AppDelegate.swift */,
+-				812F58065AEAB5B08227C0DF /* HomeViewController.m */,
++				FD2BB8DFF5476DEACA2E04F1 /* HomeView.swift */,
+@@ -66,3 +62,2 @@
+-				40D6CFB724AF283E22110794 /* LoginViewController.h */,
+-				FF6A579FE3E6E16B3C2AF461 /* LoginViewController.m */,
+-				C021A6ED825F5A91F425F43A /* Main.storyboard */,
++				26F9C2DB85C8CAF3B1A7C894 /* LoginSampleApp.swift */,
++				F28CF241C27FD31EFEC76850 /* LoginView.swift */,
+@@ -108 +102,0 @@
+-				76C7DAF30A34803F8AF37D0B /* Resources */,
+@@ -155,11 +148,0 @@
+-/* Begin PBXResourcesBuildPhase section */
+-		76C7DAF30A34803F8AF37D0B /* Resources */ = {
+-			isa = PBXResourcesBuildPhase;
+-			buildActionMask = 2147483647;
+-			files = (
+-				5A0D7E87AF652AB974D36BD0 /* Main.storyboard in Resources */,
+-			);
+-			runOnlyForDeploymentPostprocessing = 0;
+-		};
+-/* End PBXResourcesBuildPhase section */
+-
+@@ -171,2 +154 @@
+-				AE0638A83EAE7B5404F47C33 /* AppDelegate.swift in Sources */,
+-				AA6A3901E9B3E2A6C9955A04 /* HomeViewController.m in Sources */,
++				0447DA4AFDAE51123464554F /* HomeView.swift in Sources */,
+@@ -174 +156,2 @@
+-				3599220822F0B1E449318854 /* LoginViewController.m in Sources */,
++				67698A9975D01F953306BCBA /* LoginSampleApp.swift in Sources */,
++				50DD12D13EF753283CB94D10 /* LoginView.swift in Sources */,
+diff --git a/README.md b/README.md
+index 803844f807a83b758c525f87f8f805df32c98df0..871dc938f94c9f9e7fd9b5a87ccb3f9fcc5b72f0 100644
+--- a/README.md
++++ b/README.md
+@@ -3 +3 @@
+-This is the starting point for the Milestone 1 screen migration. Keep the Objective-C login screen in place for the baseline. The fixture uses local data only.
++Open LoginSample.xcodeproj, select the LoginSample scheme and run on an iPhone simulator. The sample uses SwiftUI, Swift 6 and an iOS 16.0 deployment target. All credential checks run locally.
+@@ -5 +5 @@ This is the starting point for the Milestone 1 screen migration. Keep the Object
+-## Run the sample
++Tap **Open login** from **Signed out**. Each action returns to Home with a result.
+@@ -7,5 +7 @@ This is the starting point for the Milestone 1 screen migration. Keep the Object
+-Open `LoginSample.xcodeproj` in Xcode, select the shared `LoginSample` scheme and an iPhone simulator, then run. The project is included. No package installation or account is required.
+-
+-Start at **Signed out** and tap **Open login**. Each action dismisses the login screen and updates the label on the original screen.
+-
+-| Action | Expected result |
++| Action | Result |
+@@ -13,22 +9,3 @@ Start at **Signed out** and tap **Open login**. Each action dismisses the login
+-| Enter `demo` and `1234`, then tap **Sign in** | Signed in |
+-| Enter `demo` and `1235`, then tap **Sign in** | Invalid credentials |
+-| Tap **Cancel** without entering anything | Login cancelled |
+-
+-[HomeViewController.m](App/HomeViewController.m) performs the `ShowLogin` segue in [Main.storyboard](App/Main.storyboard) and assigns itself as the [delegate](App/LoginViewController.h). [LoginViewController.m](App/LoginViewController.m) calls [LocalSignIn.swift](App/LocalSignIn.swift) for credential checks. Only the caller dismisses the screen and displays the callback result.
+-
+-## Repeat the checks
+-
+-Run Product → Test or use this command from the repository root with the indicated simulator installed.
+-
+-```sh
+-cd Samples/LoginSample
+-xcodebuild test -project LoginSample.xcodeproj -scheme LoginSample \
+-  -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' \
+-  -parallel-testing-enabled NO
+-```
+-
+-[LoginRouteTests.swift](UITests/LoginRouteTests.swift) launches the app separately for each row. Relaunch to reset the displayed result. If the project needs rebuilding from its definition, preserve any manual project edits first. Run `xcodegen generate` beside [project.yml](project.yml) with XcodeGen 2.46.0 to recreate the project, shared scheme and Info.plist. Make lasting project configuration changes in the spec.
+-
+-## Baseline evidence
+-
+-The sample was added locally on top of `709e25c`. That parent revision does not contain the sample. Record the committed sample revision before starting the migration.
++| Sign in with `demo` and `1234` | Signed in |
++| Sign in with `demo` and `1235` | Invalid credentials |
++| Cancel with empty fields | Login cancelled |
+@@ -36,5 +13 @@ The sample was added locally on top of `709e25c`. That parent revision does not
+-- Host and model — Codex, GPT-6 on macOS 26.6.2
+-- Toolchain — Xcode 26.6 (17F113), iOS Simulator SDK 26.5
+-- Scheme and targets — LoginSample, LoginSampleUITests, Debug, Swift 6, iOS 16.0 deployment target
+-- Result — Debug build succeeded on iPhone 17 Simulator, iOS 26.5. All three UI tests passed with zero failures. Xcode logged skipped App Intents metadata extraction and an unavailable debugger version during the run.
+-- Unverified — physical devices, other runtimes, Release builds and post-migration behavior.
++Run Product → Test to repeat these routes. Each test launches a fresh process. To regenerate the project and Info.plist, run `xcodegen generate` beside project.yml using XcodeGen 2.46.0.
+diff --git a/project.yml b/project.yml
+index 99398f85d131c64caa33b3bc96d42112cc21677b..b3d065967826fa87a3390d0c1914fb356b19c6b7 100644
+--- a/project.yml
++++ b/project.yml
+@@ -21,5 +20,0 @@ targets:
+-          UISceneConfigurations:
+-            UIWindowSceneSessionRoleApplication:
+-              - UISceneConfigurationName: Default
+-                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+-                UISceneStoryboardFile: Main
