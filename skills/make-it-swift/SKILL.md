@@ -1,6 +1,6 @@
 ---
 name: make-it-swift
-description: Migrate an Objective-C UIKit screen (.m and its interface), a bounded mixed-language feature or an entire iOS app to SwiftUI and Swift 6-compatible logic while preserving its route and callbacks. Use for “Make LoginViewController.m Swift”, “Convert authentication including registration and recovery”, “Migrate this whole app including navigation” or resuming any migration in the same Git repository.
+description: Migrate an Objective-C UIKit screen (.m and its interface), a bounded mixed-language feature or an entire iOS app to SwiftUI and Swift 6-compatible logic while preserving its route and callbacks. Use when the user says “Make it Swift”, “Make LoginViewController.m Swift”, “Convert authentication including registration and recovery”, “Migrate this whole app including navigation” or resuming any migration in the same Git repository.
 ---
 
 # Migrate a screen, feature or whole app
@@ -8,6 +8,8 @@ description: Migrate an Objective-C UIKit screen (.m and its interface), a bound
 Work in the developer’s app repository. For one screen, use the selected file as the behavior boundary. For a feature, identify the requested routes and team components together. For an entire app, include its lifecycle, navigation and every team target. Preserve other products. For review-only requests, inspect the supplied checkout or diff in place. Skip isolation and implementation. Apply both quality reviews and the contract checks below to the available evidence, report gaps and stop without edits.
 
 ## Start or resume
+
+Treat “Make it Swift” as a request to start a migration. Use the selected file or an explicit scope from the conversation when clear. Otherwise ask “Which screen, feature or entire app should I migrate?” before creating a session or changing files. If the user names an app without a build entry, identify it from the checkout and ask only if ambiguous. Never assume a whole-app conversion from the phrase alone.
 
 Read [checkpoint instructions](recovery.md) and use the bundled helper for every editing session. Before app inspection record Git status without refreshing the index and the current HEAD. Respect repository instructions and developer limits. Never run a new start for a resume request.
 

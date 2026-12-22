@@ -1,4 +1,4 @@
 interface:
   display_name: "Make It Swift"
-  short_description: "Migrate a UIKit screen with Swift and SwiftUI reviews"
-  default_prompt: "Use $make-it-swift to migrate LoginViewController.m, preserving its route and callbacks."
+  short_description: "Migrate an iOS screen, feature or app to SwiftUI"
+  default_prompt: "Use $make-it-swift to start an iOS migration. Ask for the scope if unclear."

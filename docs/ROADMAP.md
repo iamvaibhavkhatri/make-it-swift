@@ -1,6 +1,6 @@
 # Roadmap to v1.0.0
 
-Milestones 1 through 4 are complete for the local workflow. Live handoff between Codex and Claude Code is deferred to Milestone 5. The [architecture](ARCHITECTURE.md) defines the intended scope.
+Milestones 1 through 4 are complete for the local workflow. Live handoff between Codex and Claude Code is deferred by the owner. The [architecture](ARCHITECTURE.md) defines the intended scope.
 
 ## 1. Prove one screen
 
@@ -24,10 +24,19 @@ The [whole-app trial](trials/login/whole-app.md) converted Home and launch navig
 
 ## 5. Verify release readiness
 
-- [ ] Run the [live handoff trial](DEVELOPMENT.md#live-handoff-deferred-to-milestone-5). Interrupt a migration in Codex, resume in Claude Code and confirm the host repeats stale checks and preserves verified commits.
+Track local evidence and open checks in the [release record](RELEASE.md).
+
+- [x] Verify clean user and project discovery on both CLIs.
+- [ ] Complete independent host migrations and paired migration benchmarks.
+- [x] Replay screen, feature and whole-app patches in standalone exports.
+- [x] Check XcodeGen and Tuist regeneration, pinned SwiftPM packages and a local CocoaPods workspace.
+- [x] Compare Codex static reviews with and without skills.
+- [ ] Resolve remaining coverage gaps and review the release decision.
+- [x] Prepare installation instructions, contributor guidance and proposed notes.
+- [ ] Deferred by owner — [live handoff trial](DEVELOPMENT.md#live-handoff-deferred).
 
 Test clean installation and representative migrations in Claude Code and Codex across the planned configurations. Regenerate Tuist and XcodeGen samples to confirm changes persist. Document tested versions, gaps, setup, recovery and [reproducible benchmark results](DEVELOPMENT.md#evidence-for-future-implementation). Review the license and contributor guidance.
 
 ## Release decision
 
-The first public release is planned as stable `v1.0.0`, with no public previews or prereleases. Verify file, feature and whole-app migrations first. Present evidence, limitations and proposed release notes to the owner. Keep the repository private and wait for separate explicit authorization before tagging or publishing. See [release policy](../CONTRIBUTING.md#releases-and-fixes).
+The first public release is planned as stable `v1.0.0`, with no public previews or prereleases. Verify file, feature and whole-app migrations first. Present evidence, limitations and proposed release notes to the owner. Wait for separate explicit authorization before tagging or publishing a release. See [release policy](../CONTRIBUTING.md#releases-and-fixes).
