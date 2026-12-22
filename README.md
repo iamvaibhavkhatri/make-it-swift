@@ -4,15 +4,27 @@ Make It Swift is a project for developers moving iOS apps from Objective-C and U
 
 **Status** — Milestone 1 has started with a [mixed-language login sample](Samples/LoginSample/README.md). The [single-screen skill](skills/make-it-swift/SKILL.md) is ready for a migration trial. There is no published release.
 
+## Choose a skill
+
+For a migration, start with Make It Swift. It reads both quality skills before implementation and reviews the result with them. For an existing Swift or SwiftUI project, use either quality skill directly. Keep the three directories together under `skills/` so the migration instructions can find their siblings.
+
+| Skill | Example request |
+| --- | --- |
+| [Make It Swift](skills/make-it-swift/SKILL.md) | Migrate LoginViewController.m to SwiftUI and preserve its callers. |
+| [Swift Quality](skills/swift-quality/SKILL.md) | Review my sign-in logic for error handling and Swift 6 concurrency. Leave files unchanged. |
+| [SwiftUI Quality](skills/swiftui-quality/SKILL.md) | Refactor this form using our existing controls and explain any new views. |
+
+In Claude Code or Codex, open the target app and point the host at the chosen SKILL.md file. For example, “Read and follow `<skill-directory>/swiftui-quality/SKILL.md`. Review the login form without editing it.”
+
 ## Try one screen in an app checkout
 
-Start Claude Code or Codex in the iOS app repository. Give the host read access to the [skill file](skills/make-it-swift/SKILL.md) and permission to work in the app and create a sibling worktree. Use Git, the app’s dependencies and project generator if applicable, Xcode with Swift 6 support and a simulator suitable for the app’s tests.
+Start Claude Code or Codex in the iOS app repository. Give the host read access to all three skill directories and permission to work in the app and create a sibling worktree. Use Git, the app’s dependencies and project generator if applicable, Xcode with Swift 6 support and a simulator suitable for the app’s tests.
 
 Point the host directly at the file, substituting its accessible path and the screen you want to replace.
 
 > Read and follow `<skill-directory>/make-it-swift/SKILL.md`. Make `LoginViewController.m` Swift. Preserve the original route and callbacks. Leave changes uncommitted for review.
 
-The skill is a shared instruction file. Automatic discovery and execution in each host are unverified. The host needs shell and file access to run checks and make edits. If the app has local edits, the skill directs the host to work from committed HEAD in a separate worktree. Return to the reported checkout and inspect Git status and the diff before continuing interrupted work. Automatic recovery is planned.
+Automatic discovery and execution in each host are unverified. The host needs shell and file access to run checks and make edits. If the app has local edits, the skill directs the host to work from committed HEAD in a separate worktree. Return to the reported checkout and inspect Git status and the diff before continuing interrupted work. Automatic recovery is planned.
 
 Keep the bundled login sample unchanged for the separate migration trial.
 
