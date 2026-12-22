@@ -1,0 +1,4 @@
+interface:
+  display_name: "Swift Quality"
+  short_description: "Review Swift APIs, ownership and concurrency"
+  default_prompt: "Use $swift-quality to review the selected Swift logic without editing it."

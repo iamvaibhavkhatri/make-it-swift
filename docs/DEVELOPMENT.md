@@ -1,6 +1,6 @@
 # Local development
 
-A text editor and Git are enough to review documentation. The [login sample](../Samples/LoginSample/README.md) includes an Xcode project and UI tests. The [single-screen skill](../README.md#try-one-screen-in-an-app-checkout) is an instruction file with no build step.
+A text editor and Git are enough to review documentation. The [login sample](../Samples/LoginSample/README.md) includes an Xcode project and UI tests. The [three skills](../README.md#choose-a-skill) have no build step.
 
 ## Review documentation locally
 
@@ -10,15 +10,20 @@ A text editor and Git are enough to review documentation. The [login sample](../
 4. Compare status claims with the files present. Keep product plans in [Architecture](ARCHITECTURE.md), acceptance criteria in [Roadmap](ROADMAP.md) and actual changes in the [changelog](../CHANGELOG.md).
 5. Check for secrets, private links and identifying local paths. Record checks performed, results and gaps for [human review](../CONTRIBUTING.md).
 
-## Review the single-screen skill
+## Review the skills
 
 Run the skill-creator validator from the repository root with Python 3 and PyYAML, replacing the placeholder with the local skill-creator directory.
 
 ```sh
-python3 "<skill-creator>/scripts/quick_validate.py" skills/make-it-swift
+for skill in skills/make-it-swift skills/swift-quality skills/swiftui-quality
+do
+  python3 "<skill-creator>/scripts/quick_validate.py" "$skill" || exit 1
+done
 ```
 
-Check the procedure against the [login baseline](../Samples/LoginSample/README.md) at `eed252f` without modifying the fixture. The validator checks structure only. Trace these requirements before a separate migration trial.
+Confirm both sibling links resolve from the migration skill. For standalone reviews, check that neither quality skill requires a migration. Try a mixed project with an existing username field and a visually masked plain text control. Expect reuse of a compatible username field and a real secure input for the password.
+
+Check the migration procedure against the [login baseline](../Samples/LoginSample/README.md) at `eed252f` without modifying the fixture. The validator checks structure only. Trace these requirements before a separate migration trial.
 
 - Follow `Main.storyboard` from `HomeViewController` through the full-screen `ShowLogin` segue. The caller sets the weak delegate in `prepareForSegue:sender:` and owns dismissal and the `loginResult` label.
 - Preserve the three `LoginDelegate` selectors from `LoginViewController.h`, the existing `LocalSignIn` check, the username field and the secure password field. Check that `LoginRouteTests` still exercises the original route and returns to **Open login** each time.

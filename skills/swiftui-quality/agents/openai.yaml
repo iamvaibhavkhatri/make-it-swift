@@ -1,0 +1,4 @@
+interface:
+  display_name: "SwiftUI Quality"
+  short_description: "Review SwiftUI reuse, state, layout and accessibility"
+  default_prompt: "Use $swiftui-quality to review this form and identify existing components to reuse."
