@@ -1,6 +1,6 @@
 # Planned migration architecture
 
-This design describes future work in a developer’s iOS repository. The [single-screen skill](../skills/make-it-swift/SKILL.md) provides initial instructions for one Objective-C UIKit screen. End-to-end validation is pending. [Contributing](../CONTRIBUTING.md) governs development of the tool itself.
+This design describes future work in a developer’s iOS repository. The [single-screen skill](../skills/make-it-swift/SKILL.md) provides initial instructions for one Objective-C UIKit screen. The [login trial](trials/login/README.md) verified one screen. The [checkpoint helper](../skills/make-it-swift/recovery.md) supports local recovery. Cross-host validation remains pending. [Contributing](../CONTRIBUTING.md) governs development of the tool itself.
 
 ## One workflow across hosts
 
